@@ -36,6 +36,9 @@ button.secondary{background:#e8eef8;color:#1d3a66}
 <label>特殊事项 Special notes</label>
 <textarea id="notes" rows="2" placeholder="比如：周三体育测试、要带家长签字表"></textarea>
 <button onclick="build()">生成清单 Generate</button>
+<label>自己加一件 Add your own item</label>
+<input id="custom" placeholder="比如：篮球鞋">
+<button class="secondary" onclick="addCustom()">加到清单 Add</button>
 <button class="secondary" onclick="shareText()">复制给家长 Copy for parent</button>
 <button class="secondary" onclick="window.print()">打印清单 Print</button>
 <button class="secondary" onclick="resetAll()">清空重来 Reset</button>
@@ -54,6 +57,32 @@ const base={
 "电子 Electronics":["手机充电器","充电宝","耳机"],
 "健康 Health":["常用药品","创可贴","口罩"]
 };
+function esc(t){return t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){
+  const state={when:document.getElementById('when').value,subjects:document.getElementById('subjects').value,weather:document.getElementById('weather').value,notes:document.getElementById('notes').value,custom:[...document.querySelectorAll('.custom-item span')].map(x=>x.textContent),checked:[...document.querySelectorAll('.item')].filter(x=>x.querySelector('input').checked).map(x=>x.querySelector('span').textContent)};
+  localStorage.setItem('dormready',JSON.stringify(state));
+}
+function restore(){
+  try{const st=JSON.parse(localStorage.getItem('dormready'));if(!st)return;
+  document.getElementById('when').value=st.when||'';document.getElementById('subjects').value=st.subjects||document.getElementById('subjects').value;
+  document.getElementById('weather').value=st.weather||'normal';document.getElementById('notes').value=st.notes||'';
+  build();
+  (st.custom||[]).forEach(addItem);
+  document.querySelectorAll('.item').forEach(x=>{if((st.checked||[]).includes(x.querySelector('span').textContent)){x.querySelector('input').checked=true;x.classList.add('done')}});
+  update();}catch(e){build()}
+}
+function addItem(name){
+  const list=document.getElementById('list');
+  let box=document.getElementById('custom-box');
+  if(!box){box=document.createElement('div');box.id='custom-box';box.innerHTML='<div class="cat">自己加的 Mine</div>';list.appendChild(box)}
+  const label=document.createElement('label');label.className='item custom-item';
+  label.innerHTML='<input type="checkbox" onchange="update(this)"><span>'+esc(name)+'</span>';
+  box.appendChild(label);
+}
+function addCustom(){
+  const v=document.getElementById('custom').value.trim();if(!v)return;
+  addItem(v);document.getElementById('custom').value='';update();save();
+}
 function build(){
   const data=JSON.parse(JSON.stringify(base));
   const subjects=document.getElementById('subjects').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
@@ -67,11 +96,12 @@ function build(){
   let html="";
   for(const [cat,items] of Object.entries(data)){
     html+=`<div class="cat">${cat}</div>`;
-    items.forEach(i=>html+=`<label class="item"><input type="checkbox" onchange="update(this)"><span>${i}</span></label>`);
+    items.forEach(i=>html+=`<label class="item"><input type="checkbox" onchange="update(this)"><span>${esc(i)}</span></label>`);
   }
-  document.getElementById('list').innerHTML=html;
+  document.getElementById('list').innerHTML='<div class="cat">⚠️ 最容易忘的：充电器、作业、校服、校园卡</div>'+html;
   update();
   tick();
+  save();
 }
 function update(box){
   if(box)box.closest('.item').classList.toggle('done',box.checked);
@@ -80,6 +110,7 @@ function update(box){
   const pct=all.length?Math.round(done/all.length*100):0;
   document.getElementById('bar').style.width=pct+"%";
   document.getElementById('score').textContent=all.length?`已打包 ${done}/${all.length}（${pct}%）${pct===100?"，可以出发了！":""}`:"还没生成清单";
+  if(all.length)save();
 }
 function tick(){
   const v=document.getElementById('when').value;
@@ -97,10 +128,11 @@ async function shareText(){
   try{await navigator.clipboard.writeText(text);alert("已复制，可以发给家长确认了")}catch(e){prompt("复制下面内容",text)}
 }
 function resetAll(){
+  localStorage.removeItem('dormready');
   document.querySelectorAll('.item input').forEach(x=>{x.checked=false;x.closest('.item').classList.remove('done')});
   update();
 }
-build();
+restore();
 </script>
 </body>
 </html>
