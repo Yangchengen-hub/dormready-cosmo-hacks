@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DormReady 返校不丢三落四</title>
+<style>
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f4f7fb;color:#17233b}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:30px;margin:8px 0}.sub{color:#5a6b86}
+.card{background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 4px 18px rgba(30,60,110,.06)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #c8d4e6;border-radius:10px;font-size:16px}
+button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;margin:8px 8px 0 0}
+button.secondary{background:#e8eef8;color:#1d3a66}
+.progress{height:12px;background:#e5ecf6;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:#22c55e;transition:.25s}
+.cat{font-weight:700;margin:18px 0 8px;color:#2456a6}
+.item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #edf1f7}
+.item input{width:auto;transform:scale(1.25)}
+.done span{text-decoration:line-through;color:#8a97ab}
+#countdown{font-size:20px;font-weight:700;color:#dc2626}
+</style>
+</head>
+<body>
+<main>
+<h1>🎒 DormReady 返校不丢三落四</h1>
+<p class="sub">住校生返校清单 · Boarding Student Return Checklist · AI-assisted, student-tested</p>
+
+<section class="card">
+<label>返校时间 Return time</label>
+<input id="when" type="datetime-local">
+<label>这周课程 Subjects this week（逗号分隔）</label>
+<input id="subjects" value="语文,数学,英语,物理">
+<label>天气 Weather</label>
+<select id="weather"><option value="normal">正常 Normal</option><option value="cold">降温 Cold</option><option value="rain">下雨 Rain</option><option value="hot">炎热 Hot</option></select>
+<label>特殊事项 Special notes</label>
+<textarea id="notes" rows="2" placeholder="比如：周三体育测试、要带家长签字表"></textarea>
+<button onclick="build()">生成清单 Generate</button>
+<button class="secondary" onclick="shareText()">复制给家长 Copy for parent</button>
+<button class="secondary" onclick="window.print()">打印清单 Print</button>
+<button class="secondary" onclick="resetAll()">清空重来 Reset</button>
+<p id="countdown"></p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="score">还没生成清单</p>
+</section>
+
+<section class="card" id="list"><p>填好上面信息，点“生成清单”。</p></section>
+</main>
+<script>
+const base={
+"学习 Study":["作业和试卷","课本与笔记本","笔袋","学生证/校园卡"],
+"衣物 Clothes":["校服","换洗衣物","袜子和内衣","运动鞋"],
+"生活 Daily":["洗漱用品","毛巾","水杯","纸巾","雨伞"],
+"电子 Electronics":["手机充电器","充电宝","耳机"],
+"健康 Health":["常用药品","创可贴","口罩"]
+};
+function build(){
+  const data=JSON.parse(JSON.stringify(base));
+  const subjects=document.getElementById('subjects').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  subjects.forEach(s=>data["学习 Study"].push(s+"作业本"));
+  const w=document.getElementById('weather').value;
+  if(w==="cold")data["衣物 Clothes"].push("厚外套","保暖内衣");
+  if(w==="rain")data["生活 Daily"].push("备用袜子","塑料袋装湿衣物");
+  if(w==="hot")data["生活 Daily"].push("防晒","替换短袖");
+  const notes=document.getElementById('notes').value.trim();
+  if(notes)data["特殊事项 Special"]=[notes];
+  let html="";
+  for(const [cat,items] of Object.entries(data)){
+    html+=`<div class="cat">${cat}</div>`;
+    items.forEach(i=>html+=`<label class="item"><input type="checkbox" onchange="update(this)"><span>${i}</span></label>`);
+  }
+  document.getElementById('list').innerHTML=html;
+  update();
+  tick();
+}
+function update(box){
+  if(box)box.closest('.item').classList.toggle('done',box.checked);
+  const all=document.querySelectorAll('.item input');
+  const done=[...all].filter(x=>x.checked).length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('bar').style.width=pct+"%";
+  document.getElementById('score').textContent=all.length?`已打包 ${done}/${all.length}（${pct}%）${pct===100?"，可以出发了！":""}`:"还没生成清单";
+}
+function tick(){
+  const v=document.getElementById('when').value;
+  const el=document.getElementById('countdown');
+  if(!v){el.textContent="";return}
+  const ms=new Date(v)-new Date();
+  if(ms<=0){el.textContent="⏰ 到返校时间了";return}
+  const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+  el.textContent=`⏰ 距离返校还有 ${h} 小时 ${m} 分钟`;
+}
+setInterval(tick,30000);
+async function shareText(){
+  const items=[...document.querySelectorAll('.item')].map(x=>(x.querySelector('input').checked?"✅ ":"⬜ ")+x.innerText.trim());
+  const text="返校清单 DormReady\n"+(items.join("\n")||"还没生成清单");
+  try{await navigator.clipboard.writeText(text);alert("已复制，可以发给家长确认了")}catch(e){prompt("复制下面内容",text)}
+}
+function resetAll(){
+  document.querySelectorAll('.item input').forEach(x=>{x.checked=false;x.closest('.item').classList.remove('done')});
+  update();
+}
+build();
+</script>
+</body>
+</html>

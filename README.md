@@ -1,2 +1,22 @@
-# dormready-cosmo-hacks
-DormReady: boarding student return checklist. Cosmo Hacks 2026 Middle/High School project, AI-assisted and disclosed.
+# DormReady 返校不丢三落四
+
+Cosmo Hacks 2026 项目原型（Middle/High School division）。
+主题：Tech for Student & Community Life。
+
+## 问题
+住校生每周日返校前最容易忘作业、校服、充电器、药品和生活用品；家长不在身边，临时发现已经晚了。
+
+## 方案
+一个离线可用的返校清单工具：
+- 输入返校时间、课程、天气和特殊事项
+- 自动生成分类清单（学习、衣物、生活、电子、健康）
+- 勾选进度、倒计时、复制分享文本给家长确认
+- 中英文双语界面，方便演示视频讲解
+
+## AI 使用披露
+本项目由学生承恩与 AI 助手 Muse 共同完成：Muse 负责代码和文案初稿，承恩负责需求、测试和演示讲解。提交时按比赛规则如实披露。
+
+## 状态
+- 原型：index.html 单文件，可直接打开
+- 待办：承恩试用反馈、公开 GitHub 仓库、2-3 分钟演示视频、Devpost 提交
+- 截止：2027-01-18 16:00 CST (UTC-6)
