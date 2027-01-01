@@ -17,6 +17,7 @@ Cosmo Hacks 2026 项目原型（Middle/High School division）。
 本项目由学生承恩与 AI 助手 Muse 共同完成：Muse 负责代码和文案初稿，承恩负责需求、测试和演示讲解。提交时按比赛规则如实披露。
 
 ## 状态
-- 原型：index.html 单文件，可直接打开
-- 待办：承恩试用反馈、公开 GitHub 仓库、2-3 分钟演示视频、Devpost 提交
-- 截止：2027-01-18 16:00 CST (UTC-6)
+- 原型：index.html 单文件，可直接打开；演示 https://yangchengen-hub.github.io/dormready-cosmo-hacks/
+- v3（2027-01-01）：只看未打包过滤、自定义项可删除、打印样式、AI 披露页脚
+- 待办：承恩真机试用反馈、2-3 分钟演示视频、Devpost 提交
+- 截止：2027-01-19 06:00 北京时间

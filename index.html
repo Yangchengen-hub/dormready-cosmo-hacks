@@ -19,6 +19,7 @@ button.secondary{background:#e8eef8;color:#1d3a66}
 .item input{width:auto;transform:scale(1.25)}
 .done span{text-decoration:line-through;color:#8a97ab}
 #countdown{font-size:20px;font-weight:700;color:#dc2626}
+@media print{button{display:none}body{background:#fff}.card{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -40,6 +41,7 @@ button.secondary{background:#e8eef8;color:#1d3a66}
 <input id="custom" placeholder="比如：篮球鞋">
 <button class="secondary" onclick="addCustom()">加到清单 Add</button>
 <button class="secondary" onclick="shareText()">复制给家长 Copy for parent</button>
+<button class="secondary" id="filterBtn" onclick="toggleFilter()">只看未打包 Unpacked only</button>
 <button class="secondary" onclick="window.print()">打印清单 Print</button>
 <button class="secondary" onclick="resetAll()">清空重来 Reset</button>
 <p id="countdown"></p>
@@ -48,6 +50,7 @@ button.secondary{background:#e8eef8;color:#1d3a66}
 </section>
 
 <section class="card" id="list"><p>填好上面信息，点“生成清单”。</p></section>
+<p class="sub">AI disclosure: built with AI assistance (Muse) by a boarding-school student; checklist logic and testing by the student. No personal data leaves this device — everything is stored locally in your browser.</p>
 </main>
 <script>
 const base={
@@ -76,7 +79,7 @@ function addItem(name){
   let box=document.getElementById('custom-box');
   if(!box){box=document.createElement('div');box.id='custom-box';box.innerHTML='<div class="cat">自己加的 Mine</div>';list.appendChild(box)}
   const label=document.createElement('label');label.className='item custom-item';
-  label.innerHTML='<input type="checkbox" onchange="update(this)"><span>'+esc(name)+'</span>';
+  label.innerHTML='<input type="checkbox" onchange="update(this)"><span>'+esc(name)+'</span><button type="button" class="secondary" style="margin:0 0 0 auto;padding:4px 10px" onclick="removeItem(this)">删除</button>';
   box.appendChild(label);
 }
 function addCustom(){
@@ -126,6 +129,20 @@ async function shareText(){
   const items=[...document.querySelectorAll('.item')].map(x=>(x.querySelector('input').checked?"✅ ":"⬜ ")+x.innerText.trim());
   const text="返校清单 DormReady\n"+(items.join("\n")||"还没生成清单");
   try{await navigator.clipboard.writeText(text);alert("已复制，可以发给家长确认了")}catch(e){prompt("复制下面内容",text)}
+}
+function removeItem(btn){
+  btn.closest('.item').remove();update();save();
+}
+let unpackedOnly=false;
+function toggleFilter(){
+  unpackedOnly=!unpackedOnly;
+  document.getElementById('filterBtn').textContent=unpackedOnly?"看全部 Show all":"只看未打包 Unpacked only";
+  applyFilter();
+}
+function applyFilter(){
+  document.querySelectorAll('.item').forEach(x=>{
+    x.style.display=(unpackedOnly&&x.querySelector('input').checked)?"none":"";
+  });
 }
 function resetAll(){
   localStorage.removeItem('dormready');
